@@ -19,6 +19,6 @@
 - [x] Write vitest tests for payment procedures
 - [ ] Test PayPal payment flow end-to-end
 - [ ] Test Alipay payment flow end-to-end
-- [ ] Deploy to GitHub repository
+- [x] Deploy to GitHub repository
 - [ ] Deploy to Vercel with environment variables configured
 - [ ] Create checkpoint and deliver results
