@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +25,30 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Payment records table storing all transactions
+ */
+export const payments = mysqlTable("payments", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Payment amount in USD */
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  /** Payment method: paypal or alipay */
+  paymentMethod: mysqlEnum("paymentMethod", ["paypal", "alipay"]).notNull(),
+  /** Payment status */
+  status: mysqlEnum("status", ["pending", "completed", "failed", "cancelled"]).default("pending").notNull(),
+  /** Payer name */
+  payerName: text("payerName"),
+  /** Payer email */
+  payerEmail: varchar("payerEmail", { length: 320 }),
+  /** External transaction ID from payment provider */
+  transactionId: varchar("transactionId", { length: 255 }),
+  /** Additional payment details (JSON) */
+  paymentDetails: text("paymentDetails"),
+  /** Payment creation timestamp */
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  /** Payment completion/update timestamp */
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Payment = typeof payments.$inferSelect;
+export type InsertPayment = typeof payments.$inferInsert;
